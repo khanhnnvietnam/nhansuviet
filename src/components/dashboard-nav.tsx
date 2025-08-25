@@ -7,11 +7,13 @@ import {
   Users,
   Calendar,
   Briefcase,
-  LayoutDashboard
+  LayoutDashboard,
+  UsersRound,
 } from 'lucide-react';
 
 const navItems = [
   { href: '/dashboard', label: 'Tổng quan', icon: LayoutDashboard },
+  { href: '/dashboard/personnel', label: 'Nhân sự', icon: UsersRound },
   { href: '/dashboard/candidates', label: 'Ứng viên', icon: Users },
   { href: '/dashboard/interviews', label: 'Lịch phỏng vấn', icon: Calendar },
   { href: '/dashboard/jobs', label: 'Tin tuyển dụng', icon: Briefcase },
@@ -23,7 +25,7 @@ export function DashboardNav() {
   return (
     <nav className="flex flex-col gap-2">
       {navItems.map((item) => {
-        const isActive = pathname === item.href;
+        const isActive = pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard');
         return (
           <Link
             key={item.href}

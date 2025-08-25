@@ -7,10 +7,11 @@ export const jobs: Job[] = [
 ];
 
 export const users: User[] = [
-  { id: '1', name: 'Nguyễn Văn An', email: 'an.nguyen@example.com', role: 'Manager', avatar: '/avatars/01.png' },
-  { id: '2', name: 'Trần Thị Bích', email: 'bich.tran@example.com', role: 'HR', avatar: '/avatars/02.png' },
-  { id: '3', name: 'Lê Văn Cường', email: 'cuong.le@example.com', role: 'Interviewer', avatar: '/avatars/03.png' },
-  { id: '4', name: 'Phạm Thị Dung', email: 'dung.pham@example.com', role: 'Interviewer', avatar: '/avatars/04.png' },
+  { id: '1', name: 'Nguyễn Văn An', email: 'an.nguyen@example.com', role: 'Giám đốc', avatar: '/avatars/01.png' },
+  { id: '2', name: 'Trần Thị Bích', email: 'bich.tran@example.com', role: 'Trưởng phòng', avatar: '/avatars/02.png' },
+  { id: '3', name: 'Lê Văn Cường', email: 'cuong.le@example.com', role: 'Nhân viên', avatar: '/avatars/03.png' },
+  { id: '4', name: 'Phạm Thị Dung', email: 'dung.pham@example.com', role: 'Nhân viên', avatar: '/avatars/04.png' },
+  { id: '5', name: 'Hoàng Văn E', email: 'e.hoang@example.com', role: 'Nhân viên', avatar: '/avatars/05.png' },
 ];
 
 export const candidates: Candidate[] = [

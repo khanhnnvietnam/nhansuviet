@@ -30,7 +30,7 @@ export type Interview = {
   };
 };
 
-export type UserRole = 'HR' | 'Interviewer' | 'Manager';
+export type UserRole = 'Giám đốc' | 'Trưởng phòng' | 'Nhân viên' | 'Interviewer' | 'HR';
 
 export type User = {
   id: string;
