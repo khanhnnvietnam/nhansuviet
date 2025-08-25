@@ -40,7 +40,7 @@ export default function CandidateDetailPage({ params }: { params: { id: string }
   const handleScheduleInterview = () => {
     api.interviews.create({
       candidateId: candidate.id,
-      interviewerIds: [], // Mock data, you can create a modal to select interviewers
+      interviewerIds: ['2', '3'], // Mock data, you can create a modal to select interviewers
       scheduledAt: new Date(new Date().setDate(new Date().getDate() + 7)), // Mock data, schedule for next week
     });
     api.candidates.update(candidate.id, { status: 'Đã phỏng vấn' });
@@ -91,15 +91,27 @@ export default function CandidateDetailPage({ params }: { params: { id: string }
                 <CardTitle>Hành động</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
-                <Button className="w-full bg-accent hover:bg-accent/90" onClick={() => handleUpdateStatus('Đạt')}>
-                    <Check className="mr-2 h-4 w-4" /> Duyệt hồ sơ
-                </Button>
-                <Button variant="destructive" className="w-full" onClick={() => handleUpdateStatus('Không đạt')}>
-                    <X className="mr-2 h-4 w-4" /> Loại hồ sơ
-                </Button>
-                <Button variant="outline" className="w-full" onClick={handleScheduleInterview} disabled={candidate.status === 'Đã phỏng vấn'}>
-                    <Calendar className="mr-2 h-4 w-4" /> Lên lịch phỏng vấn
-                </Button>
+                {candidate.status === 'Chờ duyệt' && (
+                  <>
+                    <Button className="w-full bg-accent hover:bg-accent/90" onClick={() => handleUpdateStatus('Đạt')}>
+                        <Check className="mr-2 h-4 w-4" /> Duyệt hồ sơ
+                    </Button>
+                    <Button variant="destructive" className="w-full" onClick={() => handleUpdateStatus('Không đạt')}>
+                        <X className="mr-2 h-4 w-4" /> Loại hồ sơ
+                    </Button>
+                  </>
+                )}
+                 {candidate.status === 'Đạt' && (
+                    <Button variant="outline" className="w-full" onClick={handleScheduleInterview}>
+                        <Calendar className="mr-2 h-4 w-4" /> Lên lịch phỏng vấn
+                    </Button>
+                 )}
+                 {candidate.status === 'Đã phỏng vấn' && (
+                    <p className="text-sm text-muted-foreground text-center">Ứng viên đã được lên lịch phỏng vấn.</p>
+                 )}
+                 {candidate.status === 'Không đạt' && (
+                    <p className="text-sm text-muted-foreground text-center">Ứng viên đã bị loại.</p>
+                 )}
             </CardContent>
           </Card>
         </div>
