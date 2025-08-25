@@ -58,6 +58,7 @@ interface ScheduleInterviewFormProps {
 export function ScheduleInterviewForm({ candidate, onInterviewScheduled }: ScheduleInterviewFormProps) {
   const { toast } = useToast();
   const [open, setOpen] = React.useState(false);
+  const [dialogOpen, setDialogOpen] = React.useState(false);
   const [users, setUsers] = React.useState<User[]>([]);
 
   React.useEffect(() => {
@@ -96,12 +97,12 @@ export function ScheduleInterviewForm({ candidate, onInterviewScheduled }: Sched
       title: 'Lên lịch thành công!',
       description: `Đã lên lịch phỏng vấn cho ${candidate.name} vào lúc ${data.scheduledTime} ${format(data.scheduledAt, 'dd/MM/yyyy')}.`,
     });
-    setOpen(false); // Close the dialog
+    setDialogOpen(false); // Close the dialog
     onInterviewScheduled(); // Callback to parent
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
       <DialogTrigger asChild>
         <Button className="w-full">
             <CalendarIconForm className="mr-2 h-4 w-4" /> Lên lịch phỏng vấn
@@ -193,16 +194,19 @@ export function ScheduleInterviewForm({ candidate, onInterviewScheduled }: Sched
               render={({ field }) => (
                 <FormItem className="flex flex-col">
                   <FormLabel>Người phỏng vấn</FormLabel>
-                  <Popover>
+                  <Popover open={open} onOpenChange={setOpen}>
                     <PopoverTrigger asChild>
                       <FormControl>
                         <Button
                           variant="outline"
                           role="combobox"
-                          className="w-full justify-between"
+                          className={cn(
+                            'w-full justify-between',
+                            !field.value && 'text-muted-foreground'
+                          )}
                         >
                             <div className="flex items-center gap-2">
-                                <Users className="h-4 w-4 text-muted-foreground"/>
+                                <Users className="h-4 w-4"/>
                                 {field.value?.length > 0
                                 ? users
                                     .filter(u => field.value.includes(u.id))
@@ -214,7 +218,7 @@ export function ScheduleInterviewForm({ candidate, onInterviewScheduled }: Sched
                         </Button>
                       </FormControl>
                     </PopoverTrigger>
-                    <PopoverContent className="w-full p-0">
+                    <PopoverContent className="w-[450px] p-0">
                       <Command>
                         <CommandInput placeholder="Tìm nhân sự..." />
                         <CommandList>
@@ -230,6 +234,7 @@ export function ScheduleInterviewForm({ candidate, onInterviewScheduled }: Sched
                                     ? selectedIds.filter((id) => id !== user.id)
                                     : [...selectedIds, user.id];
                                     form.setValue('interviewerIds', newSelectedIds, { shouldValidate: true });
+                                    setOpen(true);
                                 }}
                                 >
                                 <Check
