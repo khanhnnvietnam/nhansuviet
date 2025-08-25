@@ -5,12 +5,12 @@ import Link from 'next/link';
 import { api } from '@/lib/api';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Check, X, Mail, Phone, Briefcase, FileText, Calendar } from 'lucide-react';
+import { ArrowLeft, Check, X, Mail, Phone, Briefcase, FileText, Calendar, Award, Star, MessageSquareQuote } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
 import React, { useEffect, useState, useCallback } from 'react';
-import type { Candidate, Job } from '@/lib/types';
+import type { Candidate, Job, Interview } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ScheduleInterviewForm } from '@/components/schedule-interview-form';
 
@@ -23,6 +23,8 @@ export default function CandidateDetailPage() {
   
   const [candidate, setCandidate] = useState<Candidate | null | undefined>(undefined);
   const [job, setJob] = useState<Job | null | undefined>(undefined);
+  const [interview, setInterview] = useState<Interview | null | undefined>(undefined);
+
 
   const fetchCandidateData = useCallback(() => {
     if (id) {
@@ -30,17 +32,23 @@ export default function CandidateDetailPage() {
         if (foundCandidate) {
             setCandidate(foundCandidate);
             setJob(api.jobs.getById(foundCandidate.jobId));
+            const foundInterview = api.interviews.getAll().find(i => i.candidateId === foundCandidate.id);
+            setInterview(foundInterview || null);
         } else {
             setCandidate(null);
+            setInterview(null);
         }
     }
   }, [id]);
 
   useEffect(() => {
     fetchCandidateData();
-    window.addEventListener('storage', fetchCandidateData);
+    const handleStorageChange = () => {
+        fetchCandidateData();
+    };
+    window.addEventListener('storage', handleStorageChange);
     return () => {
-        window.removeEventListener('storage', fetchCandidateData);
+        window.removeEventListener('storage', handleStorageChange);
     }
   }, [id, fetchCandidateData]);
 
@@ -117,6 +125,11 @@ export default function CandidateDetailPage() {
     'Không đạt': 'bg-red-100 text-red-800 border-red-300',
   };
 
+  const resultColors: { [key: string]: string } = {
+      'Đạt': 'text-green-600 font-bold',
+      'Không đạt': 'text-red-600 font-bold',
+  };
+
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-4">
@@ -178,6 +191,36 @@ export default function CandidateDetailPage() {
                  )}
             </CardContent>
           </Card>
+           {interview?.feedback && (
+            <Card>
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <Award className="h-5 w-5 text-primary" />
+                        Kết quả phỏng vấn
+                    </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4 text-sm">
+                    <div className="space-y-1">
+                        <div className="font-semibold flex items-center gap-2">
+                           <Star className="h-4 w-4 text-yellow-500" /> Kỹ năng chuyên môn
+                        </div>
+                        <p className="text-muted-foreground pl-6 italic">"{interview.feedback.professionalSkills}"</p>
+                    </div>
+                    <div className="space-y-1">
+                        <div className="font-semibold flex items-center gap-2">
+                           <MessageSquareQuote className="h-4 w-4 text-blue-500" /> Kỹ năng mềm
+                        </div>
+                        <p className="text-muted-foreground pl-6 italic">"{interview.feedback.softSkills}"</p>
+                    </div>
+                     <div className="space-y-1">
+                        <div className="font-semibold">Kết luận</div>
+                        <p className={cn(resultColors[interview.feedback.result])}>
+                            {interview.feedback.result}
+                        </p>
+                    </div>
+                </CardContent>
+            </Card>
+          )}
         </div>
 
         <div className="lg:col-span-2">
@@ -185,7 +228,7 @@ export default function CandidateDetailPage() {
             <CardHeader>
                 <div className="flex items-center gap-2">
                     <FileText className="h-5 w-5"/>
-                    <CardTitle>Hồ sơ ứng viên</CardTitle>
+                    <CardTitle>CV đính kèm</CardTitle>
                 </div>
             </CardHeader>
             <CardContent>
