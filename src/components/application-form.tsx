@@ -11,7 +11,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import type { Job } from '@/lib/types';
-import { Loader2, Upload, FileCheck2, User, Mail, Phone, Edit2, Check } from 'lucide-react';
+import { Loader2, Upload, FileCheck2, User, Mail, Phone, Edit2, Check, Briefcase, MapPin, Building } from 'lucide-react';
 import { api } from '@/lib/api';
 import { useRouter } from 'next/navigation';
 
@@ -27,7 +27,6 @@ type ApplicationFormValues = z.infer<typeof formSchema>;
 export function ApplicationForm({ job }: { job: Job }) {
   const { toast } = useToast();
   const router = useRouter();
-  const [resumePreview, setResumePreview] = useState<string | null>(null);
   const [isExtracting, setIsExtracting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -46,7 +45,6 @@ export function ApplicationForm({ job }: { job: Job }) {
     const file = event.target.files?.[0];
     if (file && file.type === 'application/pdf') {
       form.setValue('resume', event.target.files);
-      setResumePreview(URL.createObjectURL(file));
       setIsExtracting(true);
 
       const reader = new FileReader();
@@ -78,7 +76,6 @@ export function ApplicationForm({ job }: { job: Job }) {
         description: 'Vui lòng tải lên tệp PDF.',
         variant: 'destructive',
       });
-      setResumePreview(null);
       form.resetField('resume');
     }
   };
@@ -239,14 +236,36 @@ export function ApplicationForm({ job }: { job: Job }) {
               </form>
             </Form>
           </div>
-          <div className="bg-secondary/50 rounded-lg p-4">
-            <h3 className="font-semibold text-lg mb-4 text-center">Xem trước hồ sơ</h3>
-            <div className="aspect-[3/4] w-full bg-muted rounded-md flex items-center justify-center">
-              {resumePreview ? (
-                <iframe src={resumePreview} className="w-full h-full border-0 rounded-md" title="Resume Preview" />
-              ) : (
-                <p className="text-muted-foreground">Tải lên hồ sơ để xem trước</p>
-              )}
+          <div className="bg-secondary/50 rounded-lg p-6">
+            <h3 className="font-semibold text-lg mb-4 text-center">Thông tin vị trí tuyển dụng</h3>
+            <div className="space-y-4 text-sm">
+                <div className="flex items-start">
+                    <Briefcase className="h-5 w-5 mr-3 mt-1 text-primary"/>
+                    <div>
+                        <p className="font-semibold text-base">{job.title}</p>
+                    </div>
+                </div>
+                <div className="flex items-start">
+                    <Building className="h-5 w-5 mr-3 mt-1 text-primary"/>
+                    <div>
+                        <p className="font-semibold">Phòng ban</p>
+                        <p className="text-muted-foreground">{job.department}</p>
+                    </div>
+                </div>
+                <div className="flex items-start">
+                    <MapPin className="h-5 w-5 mr-3 mt-1 text-primary"/>
+                    <div>
+                        <p className="font-semibold">Địa điểm</p>
+                        <p className="text-muted-foreground">{job.location}</p>
+                    </div>
+                </div>
+                <div className="flex items-start">
+                    <Briefcase className="h-5 w-5 mr-3 mt-1 text-primary"/>
+                    <div>
+                        <p className="font-semibold">Loại hình</p>
+                        <p className="text-muted-foreground">{job.type}</p>
+                    </div>
+                </div>
             </div>
           </div>
         </div>
