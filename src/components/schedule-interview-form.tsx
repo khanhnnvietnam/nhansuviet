@@ -202,7 +202,7 @@ export function ScheduleInterviewForm({ candidate, onInterviewScheduled }: Sched
                           role="combobox"
                           className={cn(
                             'w-full justify-between',
-                            !field.value && 'text-muted-foreground'
+                            !field.value?.length && 'text-muted-foreground'
                           )}
                         >
                             <div className="flex items-center gap-2">
@@ -234,7 +234,6 @@ export function ScheduleInterviewForm({ candidate, onInterviewScheduled }: Sched
                                     ? selectedIds.filter((id) => id !== user.id)
                                     : [...selectedIds, user.id];
                                     form.setValue('interviewerIds', newSelectedIds, { shouldValidate: true });
-                                    setOpen(true);
                                 }}
                                 >
                                 <Check
