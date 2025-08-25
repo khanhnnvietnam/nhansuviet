@@ -5,11 +5,11 @@ import Link from 'next/link';
 import { api } from '@/lib/api';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Check, X, User, Mail, Phone, Briefcase, FileText, Calendar } from 'lucide-react';
+import { ArrowLeft, Check, X, Mail, Phone, Briefcase, FileText, Calendar } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import type { Candidate, Job } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -23,7 +23,7 @@ export default function CandidateDetailPage() {
   const [candidate, setCandidate] = useState<Candidate | null | undefined>(undefined);
   const [job, setJob] = useState<Job | null | undefined>(undefined);
 
-  useEffect(() => {
+  const fetchCandidateData = useCallback(() => {
     if (id) {
         const foundCandidate = api.candidates.getById(id);
         if (foundCandidate) {
@@ -33,7 +33,45 @@ export default function CandidateDetailPage() {
             setCandidate(null);
         }
     }
-  }, [id, router]);
+  }, [id]);
+
+  useEffect(() => {
+    fetchCandidateData();
+    window.addEventListener('storage', fetchCandidateData);
+    return () => {
+        window.removeEventListener('storage', fetchCandidateData);
+    }
+  }, [id, fetchCandidateData]);
+
+  const handleUpdateStatus = (status: 'Đạt' | 'Không đạt') => {
+    if (!candidate) return;
+    const updatedCandidate = api.candidates.update(candidate.id, { status });
+    if (updatedCandidate) {
+        setCandidate(updatedCandidate); // Optimistic update
+    }
+    toast({
+      title: 'Cập nhật thành công',
+      description: `Hồ sơ của ${candidate.name} đã được chuyển sang trạng thái "${status}".`
+    });
+  };
+
+  const handleScheduleInterview = () => {
+    if (!candidate) return;
+    api.interviews.create({
+      candidateId: candidate.id,
+      interviewerIds: ['2', '3'], // Mock data, you can create a modal to select interviewers
+      scheduledAt: new Date(new Date().setDate(new Date().getDate() + 7)), // Mock data, schedule for next week
+    });
+    const updatedCandidate = api.candidates.update(candidate.id, { status: 'Đã phỏng vấn' });
+    if(updatedCandidate) {
+        setCandidate(updatedCandidate); // Optimistic update
+    }
+    toast({
+      title: 'Lên lịch thành công',
+      description: `Đã lên lịch phỏng vấn cho ${candidate.name}.`
+    });
+    router.push('/dashboard/interviews');
+  };
 
   if (candidate === undefined) {
     return (
@@ -90,34 +128,6 @@ export default function CandidateDetailPage() {
     'Đã phỏng vấn': 'bg-purple-100 text-purple-800 border-purple-300',
     'Không đạt': 'bg-red-100 text-red-800 border-red-300',
   }
-
-  const handleUpdateStatus = (status: 'Đạt' | 'Không đạt') => {
-    const updatedCandidate = api.candidates.update(candidate.id, { status });
-    if (updatedCandidate) {
-        setCandidate(updatedCandidate);
-    }
-    toast({
-      title: 'Cập nhật thành công',
-      description: `Hồ sơ của ${candidate.name} đã được chuyển sang trạng thái "${status}".`
-    });
-  };
-
-  const handleScheduleInterview = () => {
-    api.interviews.create({
-      candidateId: candidate.id,
-      interviewerIds: ['2', '3'], // Mock data, you can create a modal to select interviewers
-      scheduledAt: new Date(new Date().setDate(new Date().getDate() + 7)), // Mock data, schedule for next week
-    });
-    const updatedCandidate = api.candidates.update(candidate.id, { status: 'Đã phỏng vấn' });
-    if(updatedCandidate) {
-        setCandidate(updatedCandidate);
-    }
-    toast({
-      title: 'Lên lịch thành công',
-      description: `Đã lên lịch phỏng vấn cho ${candidate.name}.`
-    });
-    router.push('/dashboard/interviews');
-  };
 
   return (
     <div className="space-y-6">

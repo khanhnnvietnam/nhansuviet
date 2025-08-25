@@ -17,14 +17,15 @@ import { CalendarPlus, UserCheck, Users, Eye } from 'lucide-react';
 import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { useEffect, useState } from 'react';
+import type { Interview } from '@/lib/types';
 
 export default function InterviewsPage() {
-    // We need to use a state to re-render the component when data changes in localStorage
-    const [interviews, setInterviews] = useState(api.interviews.getAll());
+    const [interviews, setInterviews] = useState<Interview[]>([]);
 
     useEffect(() => {
         const handleStorageChange = () => {
             const data = api.interviews.getAll();
+            // Ensure scheduledAt is a Date object
             setInterviews(data.map(i => ({...i, scheduledAt: new Date(i.scheduledAt)})));
         };
         window.addEventListener('storage', handleStorageChange);

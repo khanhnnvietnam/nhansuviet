@@ -16,16 +16,17 @@ import Link from 'next/link';
 import { Eye, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useEffect, useState } from 'react';
+import type { Candidate } from '@/lib/types';
 
 export default function CandidatesPage() {
-  // We need to use a state to re-render the component when data changes in localStorage
-  const [candidates, setCandidates] = useState(api.candidates.getAll());
+  const [candidates, setCandidates] = useState<Candidate[]>([]);
 
   useEffect(() => {
     const handleStorageChange = () => {
       setCandidates(api.candidates.getAll());
     };
     window.addEventListener('storage', handleStorageChange);
+    handleStorageChange(); // Initial load
     return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
@@ -75,7 +76,7 @@ export default function CandidatesPage() {
                   <TableCell className="hidden md:table-cell text-muted-foreground">{candidate.email}</TableCell>
                   <TableCell className="hidden lg:table-cell text-muted-foreground">{getJobTitle(candidate.jobId)}</TableCell>
                   <TableCell>
-                    <Badge variant={statusVariant[candidate.status]} className={cn('font-semibold', statusColors[candidate.status])}>
+                    <Badge className={cn('font-semibold', statusColors[candidate.status])}>
                       {candidate.status}
                     </Badge>
                   </TableCell>
