@@ -1,6 +1,6 @@
 'use client';
 
-import { notFound, useRouter } from 'next/navigation';
+import { notFound, useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -9,18 +9,80 @@ import { ArrowLeft, Check, X, User, Mail, Phone, Briefcase, FileText, Calendar }
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import type { Candidate, Job } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export default function CandidateDetailPage({ params }: { params: { id: string } }) {
+export default function CandidateDetailPage() {
   const router = useRouter();
+  const params = useParams();
+  const id = params.id as string;
+  
   const { toast } = useToast();
-  const candidate = api.candidates.getById(params.id);
+  
+  const [candidate, setCandidate] = useState<Candidate | null | undefined>(undefined);
+  const [job, setJob] = useState<Job | null | undefined>(undefined);
+
+  useEffect(() => {
+    if (id) {
+        const foundCandidate = api.candidates.getById(id);
+        if (foundCandidate) {
+            setCandidate(foundCandidate);
+            setJob(api.jobs.getById(foundCandidate.jobId));
+        } else {
+            setCandidate(null);
+        }
+    }
+  }, [id, router]);
+
+  if (candidate === undefined) {
+    return (
+        <div className="space-y-6">
+            <div className="flex items-center gap-4">
+                <Skeleton className="h-10 w-10" />
+                <Skeleton className="h-8 w-64" />
+            </div>
+            <div className="grid lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-1 space-y-6">
+                    <Card>
+                        <CardHeader>
+                            <Skeleton className="h-8 w-3/4 mb-2" />
+                            <Skeleton className="h-6 w-1/2" />
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            <Skeleton className="h-5 w-full" />
+                            <Skeleton className="h-5 w-full" />
+                            <Skeleton className="h-5 w-full" />
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <Skeleton className="h-7 w-24" />
+                        </CardHeader>
+                        <CardContent className="flex flex-col gap-2">
+                           <Skeleton className="h-10 w-full" />
+                           <Skeleton className="h-10 w-full" />
+                        </CardContent>
+                    </Card>
+                </div>
+                <div className="lg:col-span-2">
+                    <Card className="h-full">
+                        <CardHeader>
+                            <Skeleton className="h-7 w-48" />
+                        </CardHeader>
+                        <CardContent>
+                            <Skeleton className="aspect-[4/5] w-full" />
+                        </CardContent>
+                    </Card>
+                </div>
+            </div>
+        </div>
+    )
+  }
   
   if (!candidate) {
     notFound();
   }
-
-  const job = api.jobs.getById(candidate.jobId);
 
   const statusColors = {
     'Chờ duyệt': 'bg-blue-100 text-blue-800 border-blue-300',
@@ -30,12 +92,14 @@ export default function CandidateDetailPage({ params }: { params: { id: string }
   }
 
   const handleUpdateStatus = (status: 'Đạt' | 'Không đạt') => {
-    api.candidates.update(candidate.id, { status });
+    const updatedCandidate = api.candidates.update(candidate.id, { status });
+    if (updatedCandidate) {
+        setCandidate(updatedCandidate);
+    }
     toast({
       title: 'Cập nhật thành công',
       description: `Hồ sơ của ${candidate.name} đã được chuyển sang trạng thái "${status}".`
     });
-    router.refresh();
   };
 
   const handleScheduleInterview = () => {
@@ -44,7 +108,10 @@ export default function CandidateDetailPage({ params }: { params: { id: string }
       interviewerIds: ['2', '3'], // Mock data, you can create a modal to select interviewers
       scheduledAt: new Date(new Date().setDate(new Date().getDate() + 7)), // Mock data, schedule for next week
     });
-    api.candidates.update(candidate.id, { status: 'Đã phỏng vấn' });
+    const updatedCandidate = api.candidates.update(candidate.id, { status: 'Đã phỏng vấn' });
+    if(updatedCandidate) {
+        setCandidate(updatedCandidate);
+    }
     toast({
       title: 'Lên lịch thành công',
       description: `Đã lên lịch phỏng vấn cho ${candidate.name}.`
@@ -103,7 +170,7 @@ export default function CandidateDetailPage({ params }: { params: { id: string }
                   </>
                 )}
                  {candidate.status === 'Đạt' && (
-                    <Button variant="outline" className="w-full" onClick={handleScheduleInterview}>
+                    <Button className="w-full" onClick={handleScheduleInterview}>
                         <Calendar className="mr-2 h-4 w-4" /> Lên lịch phỏng vấn
                     </Button>
                  )}

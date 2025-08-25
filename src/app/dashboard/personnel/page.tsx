@@ -21,9 +21,21 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import type { User } from '@/lib/types';
 
 export default function PersonnelPage() {
-  const users = api.users.getAll();
+  const [users, setUsers] = useState<User[]>([]);
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      setUsers(api.users.getAll());
+    };
+    window.addEventListener('storage', handleStorageChange);
+    handleStorageChange(); // Initial load
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
 
   const roleColors: { [key: string]: string } = {
     'Giám đốc': 'bg-red-100 text-red-800 border-red-300',

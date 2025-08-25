@@ -1,6 +1,6 @@
 'use client';
 
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -10,9 +10,49 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
+import React, { useEffect, useState } from 'react';
+import type { User as UserType } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export default function PersonnelDetailPage({ params }: { params: { id: string } }) {
-  const user = api.users.getById(params.id);
+export default function PersonnelDetailPage() {
+  const params = useParams();
+  const id = params.id as string;
+  const [user, setUser] = useState<UserType | null | undefined>(undefined);
+
+  useEffect(() => {
+    if (id) {
+      setUser(api.users.getById(id) || null);
+    }
+  }, [id]);
+
+  if (user === undefined) {
+    return (
+      <div className="space-y-6 max-w-4xl mx-auto">
+        <div className="flex items-center gap-4">
+          <Skeleton className="h-10 w-10" />
+          <Skeleton className="h-8 w-64" />
+        </div>
+        <Card>
+          <CardHeader className="border-b">
+            <div className="flex items-center gap-4">
+              <Skeleton className="h-20 w-20 rounded-full" />
+              <div className="space-y-2">
+                <Skeleton className="h-8 w-48" />
+                <Skeleton className="h-6 w-24" />
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="pt-6 grid md:grid-cols-2 gap-x-8 gap-y-4">
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </CardContent>
+        </Card>
+      </div>
+    )
+  }
   
   if (!user) {
     notFound();
