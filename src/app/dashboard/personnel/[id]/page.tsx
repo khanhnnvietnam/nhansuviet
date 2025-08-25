@@ -112,7 +112,7 @@ export default function PersonnelDetailPage() {
               <div>
                   <p className="text-sm text-muted-foreground">Ngày sinh</p>
                   <p className="font-medium">
-                    {format(new Date(user.birthDate), "dd/MM/yyyy", { locale: vi })}
+                    {user.birthDate ? format(new Date(user.birthDate), "dd/MM/yyyy", { locale: vi }) : 'N/A'}
                   </p>
               </div>
             </div>
