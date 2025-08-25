@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Table,
   TableBody,
@@ -9,14 +11,27 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { candidates, jobs } from '@/lib/data';
+import { api } from '@/lib/api';
 import Link from 'next/link';
 import { Eye, ChevronRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useEffect, useState } from 'react';
 
 export default function CandidatesPage() {
+  // We need to use a state to re-render the component when data changes in localStorage
+  const [candidates, setCandidates] = useState(api.candidates.getAll());
+
+  useEffect(() => {
+    const handleStorageChange = () => {
+      setCandidates(api.candidates.getAll());
+    };
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
+
   const getJobTitle = (jobId: string) => {
-    return jobs.find(j => j.id === jobId)?.title || 'Không rõ';
+    return api.jobs.getById(jobId)?.title || 'Không rõ';
   };
 
   const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {

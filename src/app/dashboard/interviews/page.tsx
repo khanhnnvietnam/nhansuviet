@@ -1,3 +1,5 @@
+'use client';
+
 import {
   Table,
   TableBody,
@@ -9,16 +11,30 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { interviews, candidates, users } from '@/lib/data';
+import { api } from '@/lib/api';
 import Link from 'next/link';
 import { CalendarPlus, UserCheck, Users, Eye } from 'lucide-react';
 import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
+import { useEffect, useState } from 'react';
 
 export default function InterviewsPage() {
-    const getCandidateName = (candidateId: string) => candidates.find(c => c.id === candidateId)?.name || 'N/A';
+    // We need to use a state to re-render the component when data changes in localStorage
+    const [interviews, setInterviews] = useState(api.interviews.getAll());
+
+    useEffect(() => {
+        const handleStorageChange = () => {
+            const data = api.interviews.getAll();
+            setInterviews(data.map(i => ({...i, scheduledAt: new Date(i.scheduledAt)})));
+        };
+        window.addEventListener('storage', handleStorageChange);
+        handleStorageChange(); // Initial load
+        return () => window.removeEventListener('storage', handleStorageChange);
+    }, []);
+
+    const getCandidateName = (candidateId: string) => api.candidates.getById(candidateId)?.name || 'N/A';
     const getInterviewerNames = (interviewerIds: string[]) => 
-        interviewerIds.map(id => users.find(u => u.id === id)?.name || 'N/A').join(', ');
+        interviewerIds.map(id => api.users.getById(id)?.name || 'N/A').join(', ');
 
   return (
     <Card>
@@ -29,7 +45,7 @@ export default function InterviewsPage() {
             Quản lý và theo dõi các buổi phỏng vấn đã lên lịch.
             </CardDescription>
         </div>
-        <Button>
+        <Button disabled>
             <CalendarPlus className="mr-2 h-4 w-4" /> Lên lịch mới
         </Button>
       </CardHeader>

@@ -12,6 +12,8 @@ import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import type { Job } from '@/lib/types';
 import { Loader2, Upload, FileCheck2, User, Mail, Phone, Edit2, Check } from 'lucide-react';
+import { api } from '@/lib/api';
+import { useRouter } from 'next/navigation';
 
 const formSchema = z.object({
   name: z.string().min(2, { message: 'Họ tên phải có ít nhất 2 ký tự.' }),
@@ -24,6 +26,7 @@ type ApplicationFormValues = z.infer<typeof formSchema>;
 
 export function ApplicationForm({ job }: { job: Job }) {
   const { toast } = useToast();
+  const router = useRouter();
   const [resumePreview, setResumePreview] = useState<string | null>(null);
   const [isExtracting, setIsExtracting] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -82,10 +85,25 @@ export function ApplicationForm({ job }: { job: Job }) {
 
   const onSubmit = async (data: ApplicationFormValues) => {
     setIsSubmitting(true);
-    await new Promise(resolve => setTimeout(resolve, 1500)); // Simulate API call
-    console.log('Application Submitted:', { ...data, jobId: job.id });
+    
+    // This is where you'd normally upload the file
+    // For demo purposes, we'll just use a placeholder URL
+    const resumeUrl = '/resumes/sample.pdf';
+
+    api.candidates.create({
+        name: data.name,
+        email: data.email,
+        phone: data.phone,
+        jobId: job.id,
+        resumeUrl: resumeUrl,
+        status: 'Chờ duyệt',
+    });
+
+    console.log('Application Submitted:', { ...data, jobId: job.id, resumeUrl });
+    
     setIsSubmitting(false);
     setIsSubmitted(true);
+    
     toast({
       title: 'Nộp hồ sơ thành công!',
       description: 'Cảm ơn bạn đã ứng tuyển. Chúng tôi sẽ liên hệ với bạn sớm.',
@@ -103,6 +121,9 @@ export function ApplicationForm({ job }: { job: Job }) {
           <CardTitle className="text-2xl font-bold mt-4">Nộp hồ sơ thành công!</CardTitle>
           <CardDescription>Cảm ơn bạn đã ứng tuyển vào vị trí {job.title}.<br/>Chúng tôi sẽ xem xét hồ sơ và liên hệ với bạn trong thời gian sớm nhất.</CardDescription>
         </CardHeader>
+        <CardContent>
+            <Button onClick={() => router.push('/')}>Quay về trang chủ</Button>
+        </CardContent>
       </Card>
     );
   }

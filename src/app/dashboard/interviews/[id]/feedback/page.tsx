@@ -1,8 +1,8 @@
 'use client';
 
-import { notFound } from 'next/navigation';
+import { notFound, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { interviews, candidates } from '@/lib/data';
+import { api } from '@/lib/api';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -13,6 +13,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
+import { useToast } from '@/hooks/use-toast';
 
 const feedbackSchema = z.object({
   professionalSkills: z.string().min(10, { message: "Vui lòng nhập đánh giá chi tiết."}),
@@ -23,13 +24,15 @@ const feedbackSchema = z.object({
 type FeedbackFormValues = z.infer<typeof feedbackSchema>;
 
 export default function InterviewFeedbackPage({ params }: { params: { id: string } }) {
-  const interview = interviews.find((i) => i.id === params.id);
+  const router = useRouter();
+  const { toast } = useToast();
+  const interview = api.interviews.getById(params.id);
   
   if (!interview) {
     notFound();
   }
   
-  const candidate = candidates.find(c => c.id === interview.candidateId);
+  const candidate = api.candidates.getById(interview.candidateId);
   
   const form = useForm<FeedbackFormValues>({
     resolver: zodResolver(feedbackSchema),
@@ -41,8 +44,13 @@ export default function InterviewFeedbackPage({ params }: { params: { id: string
   });
 
   const onSubmit = (data: FeedbackFormValues) => {
-    console.log("Feedback submitted:", data);
-    // Here you would typically update the interview data
+    api.interviews.update(interview.id, { feedback: data });
+    api.candidates.update(candidate!.id, { status: data.result });
+    toast({
+      title: 'Lưu thành công!',
+      description: `Đã lưu phiếu phỏng vấn cho ứng viên ${candidate?.name}.`
+    });
+    router.push('/dashboard/interviews');
   };
 
   return (

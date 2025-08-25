@@ -1,20 +1,25 @@
-import { notFound } from 'next/navigation';
+'use client';
+
+import { notFound, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { candidates, jobs } from '@/lib/data';
+import { api } from '@/lib/api';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Check, X, User, Mail, Phone, Briefcase, FileText } from 'lucide-react';
+import { ArrowLeft, Check, X, User, Mail, Phone, Briefcase, FileText, Calendar } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
+import { useToast } from '@/hooks/use-toast';
 
 export default function CandidateDetailPage({ params }: { params: { id: string } }) {
-  const candidate = candidates.find((c) => c.id === params.id);
+  const router = useRouter();
+  const { toast } = useToast();
+  const candidate = api.candidates.getById(params.id);
   
   if (!candidate) {
     notFound();
   }
 
-  const job = jobs.find(j => j.id === candidate.jobId);
+  const job = api.jobs.getById(candidate.jobId);
 
   const statusColors = {
     'Chờ duyệt': 'bg-blue-100 text-blue-800 border-blue-300',
@@ -22,6 +27,29 @@ export default function CandidateDetailPage({ params }: { params: { id: string }
     'Đã phỏng vấn': 'bg-purple-100 text-purple-800 border-purple-300',
     'Không đạt': 'bg-red-100 text-red-800 border-red-300',
   }
+
+  const handleUpdateStatus = (status: 'Đạt' | 'Không đạt') => {
+    api.candidates.update(candidate.id, { status });
+    toast({
+      title: 'Cập nhật thành công',
+      description: `Hồ sơ của ${candidate.name} đã được chuyển sang trạng thái "${status}".`
+    });
+    router.refresh();
+  };
+
+  const handleScheduleInterview = () => {
+    api.interviews.create({
+      candidateId: candidate.id,
+      interviewerIds: [], // Mock data, you can create a modal to select interviewers
+      scheduledAt: new Date(new Date().setDate(new Date().getDate() + 7)), // Mock data, schedule for next week
+    });
+    api.candidates.update(candidate.id, { status: 'Đã phỏng vấn' });
+    toast({
+      title: 'Lên lịch thành công',
+      description: `Đã lên lịch phỏng vấn cho ${candidate.name}.`
+    });
+    router.push('/dashboard/interviews');
+  };
 
   return (
     <div className="space-y-6">
@@ -63,13 +91,13 @@ export default function CandidateDetailPage({ params }: { params: { id: string }
                 <CardTitle>Hành động</CardTitle>
             </CardHeader>
             <CardContent className="flex flex-col gap-2">
-                <Button className="w-full bg-accent hover:bg-accent/90">
+                <Button className="w-full bg-accent hover:bg-accent/90" onClick={() => handleUpdateStatus('Đạt')}>
                     <Check className="mr-2 h-4 w-4" /> Duyệt hồ sơ
                 </Button>
-                <Button variant="destructive" className="w-full">
+                <Button variant="destructive" className="w-full" onClick={() => handleUpdateStatus('Không đạt')}>
                     <X className="mr-2 h-4 w-4" /> Loại hồ sơ
                 </Button>
-                <Button variant="outline" className="w-full">
+                <Button variant="outline" className="w-full" onClick={handleScheduleInterview} disabled={candidate.status === 'Đã phỏng vấn'}>
                     <Calendar className="mr-2 h-4 w-4" /> Lên lịch phỏng vấn
                 </Button>
             </CardContent>
@@ -86,7 +114,10 @@ export default function CandidateDetailPage({ params }: { params: { id: string }
             </CardHeader>
             <CardContent>
                 <div className="aspect-[4/5] w-full bg-muted rounded-md">
-                    <iframe src={candidate.resumeUrl} className="w-full h-full border-0 rounded-md" title={`Hồ sơ của ${candidate.name}`} />
+                    {/* In a real app, you would have a secure way to serve files */}
+                    <div className="w-full h-full flex items-center justify-center">
+                      <p className="text-muted-foreground">Xem trước hồ sơ không có sẵn trong bản demo.</p>
+                    </div>
                 </div>
             </CardContent>
           </Card>
