@@ -74,9 +74,21 @@ class LocalStorageManager<T extends { id: string }> {
   }
 }
 
+
+class InterviewManager extends LocalStorageManager<Interview> {
+    constructor(key: string, initialData: Interview[]) {
+        super(key, initialData);
+    }
+
+    getByCandidateId(candidateId: string): Interview | undefined {
+        return this.getAll().find(interview => interview.candidateId === candidateId);
+    }
+}
+
+
 export const api = {
     jobs: new LocalStorageManager<Job>('jobs', initialJobs),
     candidates: new LocalStorageManager<Candidate>('candidates', initialCandidates),
     users: new LocalStorageManager<User>('users', initialUsers),
-    interviews: new LocalStorageManager<Interview>('interviews', initialInterviews),
+    interviews: new InterviewManager('interviews', initialInterviews),
 };
