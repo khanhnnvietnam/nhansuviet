@@ -12,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 import React, { useEffect, useState, useCallback } from 'react';
 import type { Candidate, Job } from '@/lib/types';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ScheduleInterviewForm } from '@/components/schedule-interview-form';
 
 export default function CandidateDetailPage() {
   const router = useRouter();
@@ -55,23 +56,10 @@ export default function CandidateDetailPage() {
     });
   };
 
-  const handleScheduleInterview = () => {
-    if (!candidate) return;
-    api.interviews.create({
-      candidateId: candidate.id,
-      interviewerIds: ['2', '3'], // Mock data, you can create a modal to select interviewers
-      scheduledAt: new Date(new Date().setDate(new Date().getDate() + 7)), // Mock data, schedule for next week
-    });
-    const updatedCandidate = api.candidates.update(candidate.id, { status: 'Đã phỏng vấn' });
-    if(updatedCandidate) {
-        setCandidate(updatedCandidate); // Optimistic update
-    }
-    toast({
-      title: 'Lên lịch thành công',
-      description: `Đã lên lịch phỏng vấn cho ${candidate.name}.`
-    });
+  const onInterviewScheduled = () => {
+    fetchCandidateData(); // Re-fetch data to update status
     router.push('/dashboard/interviews');
-  };
+  }
 
   if (candidate === undefined) {
     return (
@@ -180,9 +168,7 @@ export default function CandidateDetailPage() {
                   </>
                 )}
                  {candidate.status === 'Đạt' && (
-                    <Button className="w-full" onClick={handleScheduleInterview}>
-                        <Calendar className="mr-2 h-4 w-4" /> Lên lịch phỏng vấn
-                    </Button>
+                    <ScheduleInterviewForm candidate={candidate} onInterviewScheduled={onInterviewScheduled} />
                  )}
                  {candidate.status === 'Đã phỏng vấn' && (
                     <p className="text-sm text-muted-foreground text-center">Ứng viên đã được lên lịch phỏng vấn.</p>
