@@ -9,6 +9,7 @@ import { ArrowLeft, Check, X, User, Mail, Phone, Briefcase, FileText, Calendar }
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
+import React from 'react';
 
 export default function CandidateDetailPage({ params }: { params: { id: string } }) {
   const router = useRouter();
