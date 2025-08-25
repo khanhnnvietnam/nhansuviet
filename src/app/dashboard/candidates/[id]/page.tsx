@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { notFound, useRouter, useParams } from 'next/navigation';
@@ -6,7 +7,7 @@ import Link from 'next/link';
 import { api } from '@/lib/api';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Check, X, Mail, Phone, Briefcase, FileText, Calendar, Award, Star, MessageSquareQuote } from 'lucide-react';
+import { ArrowLeft, Check, X, Mail, Phone, Briefcase, FileText, Calendar, Award, Star, MessageSquareQuote, UserPlus } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { useToast } from '@/hooks/use-toast';
@@ -25,6 +26,7 @@ export default function CandidateDetailPage() {
   const [candidate, setCandidate] = useState<Candidate | null | undefined>(undefined);
   const [job, setJob] = useState<Job | null | undefined>(undefined);
   const [interview, setInterview] = useState<Interview | null | undefined>(undefined);
+  const [isLoading, setIsLoading] = useState(true);
 
 
   const fetchCandidateData = useCallback(() => {
@@ -39,6 +41,7 @@ export default function CandidateDetailPage() {
             setCandidate(null);
             setInterview(null);
         }
+        setIsLoading(false);
     }
   }, [id]);
 
@@ -64,21 +67,33 @@ export default function CandidateDetailPage() {
       description: `Hồ sơ của ${candidate.name} đã được chuyển sang trạng thái "${status}".`
     });
   };
+  
+  const handleRecruit = () => {
+    if (!candidate) return;
+    toast({
+        title: 'Tuyển dụng thành công!',
+        description: `${candidate.name} đã được tuyển dụng.`,
+        className: 'bg-green-100 border-green-400 text-green-700',
+    });
+    // Here you would typically trigger another workflow, 
+    // e.g., changing the candidate to an employee, sending an offer letter, etc.
+    // For this demo, we'll just show a toast.
+  }
 
   const onInterviewScheduled = () => {
     fetchCandidateData(); // Re-fetch data to update status
     router.push('/dashboard/interviews');
   }
 
-  if (candidate === undefined) {
+  if (isLoading) {
     return (
         <div className="space-y-6">
             <div className="flex items-center gap-4">
                 <Skeleton className="h-10 w-10" />
                 <Skeleton className="h-8 w-64" />
             </div>
-            <div className="grid lg:grid-cols-2 gap-6">
-                <div className="space-y-6">
+            <div className="grid lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-2 space-y-6">
                     <Card>
                         <CardHeader>
                             <Skeleton className="h-8 w-3/4 mb-2" />
@@ -97,6 +112,16 @@ export default function CandidateDetailPage() {
                         <CardContent className="flex flex-col gap-2">
                            <Skeleton className="h-10 w-full" />
                            <Skeleton className="h-10 w-full" />
+                        </CardContent>
+                    </Card>
+                </div>
+                <div className="lg:col-span-1">
+                    <Card>
+                        <CardHeader>
+                           <Skeleton className="h-7 w-32" />
+                        </CardHeader>
+                        <CardContent>
+                           <Skeleton className="h-48 w-full" />
                         </CardContent>
                     </Card>
                 </div>
@@ -132,58 +157,30 @@ export default function CandidateDetailPage() {
         <h1 className="text-3xl font-bold font-headline">Chi tiết ứng viên</h1>
       </div>
       
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                <Card>
-                    <CardHeader>
-                    <CardTitle>{candidate.name}</CardTitle>
-                    <CardDescription>
-                        <Badge className={cn('mt-1', statusColors[candidate.status])}>{candidate.status}</Badge>
-                    </CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4 text-sm">
-                    <div className="flex items-center">
-                        <Mail className="h-4 w-4 mr-3 text-muted-foreground" />
-                        <span>{candidate.email}</span>
-                    </div>
-                    <div className="flex items-center">
-                        <Phone className="h-4 w-4 mr-3 text-muted-foreground" />
-                        <span>{candidate.phone}</span>
-                    </div>
-                    <div className="flex items-center">
-                        <Briefcase className="h-4 w-4 mr-3 text-muted-foreground" />
-                        <span>{job?.title || 'Không rõ'}</span>
-                    </div>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Hành động</CardTitle>
-                    </CardHeader>
-                    <CardContent className="flex flex-col gap-2 justify-center h-[calc(100%-72px)]">
-                        {candidate.status === 'Chờ duyệt' && (
-                        <>
-                            <Button className="w-full bg-accent hover:bg-accent/90" onClick={() => handleUpdateStatus('Đạt')}>
-                                <Check className="mr-2 h-4 w-4" /> Duyệt hồ sơ
-                            </Button>
-                            <Button variant="destructive" className="w-full" onClick={() => handleUpdateStatus('Không đạt')}>
-                                <X className="mr-2 h-4 w-4" /> Loại hồ sơ
-                            </Button>
-                        </>
-                        )}
-                        {candidate.status === 'Đạt' && (
-                            <ScheduleInterviewForm candidate={candidate} onInterviewScheduled={onInterviewScheduled} />
-                        )}
-                        {candidate.status === 'Đã phỏng vấn' && (
-                            <p className="text-sm text-muted-foreground text-center">Ứng viên đã được lên lịch phỏng vấn.</p>
-                        )}
-                        {candidate.status === 'Không đạt' && (
-                            <p className="text-sm text-muted-foreground text-center">Ứng viên đã bị loại.</p>
-                        )}
-                    </CardContent>
-                </Card>
-            </div>
+            <Card>
+                <CardHeader>
+                <CardTitle>{candidate.name}</CardTitle>
+                <CardDescription>
+                    <Badge className={cn('mt-1', statusColors[candidate.status])}>{candidate.status}</Badge>
+                </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4 text-sm">
+                <div className="flex items-center">
+                    <Mail className="h-4 w-4 mr-3 text-muted-foreground" />
+                    <span>{candidate.email}</span>
+                </div>
+                <div className="flex items-center">
+                    <Phone className="h-4 w-4 mr-3 text-muted-foreground" />
+                    <span>{candidate.phone}</span>
+                </div>
+                <div className="flex items-center">
+                    <Briefcase className="h-4 w-4 mr-3 text-muted-foreground" />
+                    <span>{job?.title || 'Không rõ'}</span>
+                </div>
+                </CardContent>
+            </Card>
 
             {interview?.feedback && (
                 <Card>
@@ -217,7 +214,38 @@ export default function CandidateDetailPage() {
             )}
         </div>
 
-        <div className="lg:col-span-1">
+        <div className="lg:col-span-1 space-y-6">
+          <Card>
+            <CardHeader>
+                <CardTitle>Hành động</CardTitle>
+            </CardHeader>
+            <CardContent>
+                {candidate.status === 'Chờ duyệt' && (
+                <div className="flex flex-col gap-2">
+                    <Button className="w-full bg-accent hover:bg-accent/90" onClick={() => handleUpdateStatus('Đạt')}>
+                        <Check className="mr-2 h-4 w-4" /> Duyệt hồ sơ
+                    </Button>
+                    <Button variant="destructive" className="w-full" onClick={() => handleUpdateStatus('Không đạt')}>
+                        <X className="mr-2 h-4 w-4" /> Loại hồ sơ
+                    </Button>
+                </div>
+                )}
+                {candidate.status === 'Đạt' && (
+                    <ScheduleInterviewForm candidate={candidate} onInterviewScheduled={onInterviewScheduled} />
+                )}
+                {candidate.status === 'Đã phỏng vấn' && interview?.feedback?.result === 'Đạt' && (
+                    <Button className="w-full" onClick={handleRecruit}>
+                        <UserPlus className="mr-2 h-4 w-4" /> Thực hiện tuyển dụng
+                    </Button>
+                )}
+                {candidate.status === 'Đã phỏng vấn' && (!interview?.feedback || interview.feedback.result === 'Không đạt') && (
+                    <p className="text-sm text-muted-foreground text-center">Chờ kết quả hoặc ứng viên không đạt.</p>
+                )}
+                {candidate.status === 'Không đạt' && (
+                    <p className="text-sm text-muted-foreground text-center">Ứng viên đã bị loại.</p>
+                )}
+            </CardContent>
+          </Card>
           <Card>
             <CardHeader>
                 <div className="flex items-center gap-2">
