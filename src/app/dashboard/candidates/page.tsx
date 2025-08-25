@@ -35,19 +35,12 @@ export default function CandidatesPage() {
     return api.jobs.getById(jobId)?.title || 'Không rõ';
   };
 
-  const statusVariant: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
-    'Chờ duyệt': 'default',
-    'Đạt': 'outline',
-    'Đã phỏng vấn': 'secondary',
-    'Không đạt': 'destructive',
-  }
-
-  const statusColors = {
+  const statusColors: { [key: string]: string } = {
     'Chờ duyệt': 'bg-blue-100 text-blue-800 border-blue-300',
     'Đạt': 'bg-green-100 text-green-800 border-green-300',
     'Đã phỏng vấn': 'bg-purple-100 text-purple-800 border-purple-300',
     'Không đạt': 'bg-red-100 text-red-800 border-red-300',
-  }
+  };
 
   return (
     <Card>
