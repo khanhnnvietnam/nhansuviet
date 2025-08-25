@@ -61,7 +61,14 @@ export function ScheduleInterviewForm({ candidate, onInterviewScheduled }: Sched
   const [users, setUsers] = React.useState<User[]>([]);
 
   React.useEffect(() => {
-    setUsers(api.users.getAll().filter(u => u.role === 'Trưởng phòng' || u.role === 'Interviewer' || u.role === 'HR' || u.role === 'Giám đốc'));
+    // Only HR, Managers, Directors, and designated Interviewers can conduct interviews.
+    const potentialInterviewers = api.users.getAll().filter(u => 
+        u.role === 'Trưởng phòng' || 
+        u.role === 'Interviewer' || 
+        u.role === 'HR' || 
+        u.role === 'Giám đốc'
+    );
+    setUsers(potentialInterviewers);
   }, []);
 
   const form = useForm<ScheduleFormValues>({
@@ -81,7 +88,7 @@ export function ScheduleInterviewForm({ candidate, onInterviewScheduled }: Sched
     api.interviews.create({
       candidateId: candidate.id,
       interviewerIds: data.interviewerIds,
-      scheduledAt: scheduledDateTime,
+      scheduledAt: scheduledDateTime.toISOString(),
     });
     api.candidates.update(candidate.id, { status: 'Đã phỏng vấn' });
 
@@ -156,7 +163,7 @@ export function ScheduleInterviewForm({ candidate, onInterviewScheduled }: Sched
                             mode="single"
                             selected={field.value}
                             onSelect={field.onChange}
-                            disabled={(date) => date < new Date() || date < new Date('1900-01-01')}
+                            disabled={(date) => date < new Date(new Date().setHours(0,0,0,0))}
                             initialFocus
                         />
                         </PopoverContent>

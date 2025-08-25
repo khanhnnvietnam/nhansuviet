@@ -52,7 +52,7 @@ export const users: User[] = [
     id: '3', 
     name: 'Lê Văn Cường', 
     email: 'cuong.le@example.com', 
-    role: 'Nhân viên', 
+    role: 'Interviewer', 
     avatar: '/avatars/03.png',
     phone: '0901112223',
     birthDate: '1992-11-30',
@@ -63,7 +63,7 @@ export const users: User[] = [
     id: '4', 
     name: 'Phạm Thị Dung', 
     email: 'dung.pham@example.com', 
-    role: 'Nhân viên', 
+    role: 'Interviewer', 
     avatar: '/avatars/04.png',
     phone: '0901112224',
     birthDate: '1995-07-22',
@@ -81,6 +81,17 @@ export const users: User[] = [
     username: createUsername('Hoàng Văn E'),
     password: generatePassword(),
   },
+    { 
+    id: '6', 
+    name: 'Vũ Thị F', 
+    email: 'f.vu@example.com', 
+    role: 'Nhân viên', 
+    avatar: '/avatars/06.png',
+    phone: '0901112226',
+    birthDate: '1998-08-12',
+    username: createUsername('Vũ Thị F'),
+    password: generatePassword(),
+  }
 ];
 
 export const candidates: Candidate[] = [
@@ -93,7 +104,7 @@ export const interviews: Interview[] = [
     {
         id: '1',
         candidateId: '2',
-        interviewerIds: ['3', '4'],
-        scheduledAt: new Date(new Date().setDate(new Date().getDate() + 3)),
+        interviewerIds: ['2', '5'],
+        scheduledAt: new Date(new Date().setDate(new Date().getDate() + 3)).toISOString(),
     },
 ];

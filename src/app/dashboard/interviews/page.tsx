@@ -18,14 +18,14 @@ import { format } from 'date-fns';
 import { vi } from 'date-fns/locale';
 import { useEffect, useState } from 'react';
 import type { Interview } from '@/lib/types';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function InterviewsPage() {
-    const [interviews, setInterviews] = useState<Interview[]>([]);
+    const [interviews, setInterviews] = useState<Interview[] | undefined>(undefined);
 
     useEffect(() => {
         const handleStorageChange = () => {
             const data = api.interviews.getAll();
-            // Ensure scheduledAt is a Date object
             setInterviews(data.map(i => ({...i, scheduledAt: new Date(i.scheduledAt)})));
         };
         window.addEventListener('storage', handleStorageChange);
@@ -36,6 +36,26 @@ export default function InterviewsPage() {
     const getCandidateName = (candidateId: string) => api.candidates.getById(candidateId)?.name || 'N/A';
     const getInterviewerNames = (interviewerIds: string[]) => 
         interviewerIds.map(id => api.users.getById(id)?.name || 'N/A').join(', ');
+        
+    if (interviews === undefined) {
+      return (
+        <Card>
+          <CardHeader>
+            <CardTitle>Lịch phỏng vấn</CardTitle>
+            <CardDescription>
+              Quản lý và theo dõi các buổi phỏng vấn đã lên lịch.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-10 w-full" />
+            </div>
+          </CardContent>
+        </Card>
+      )
+    }
 
   return (
     <Card>
@@ -46,9 +66,6 @@ export default function InterviewsPage() {
             Quản lý và theo dõi các buổi phỏng vấn đã lên lịch.
             </CardDescription>
         </div>
-        <Button disabled>
-            <CalendarPlus className="mr-2 h-4 w-4" /> Lên lịch mới
-        </Button>
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
@@ -70,7 +87,7 @@ export default function InterviewsPage() {
                     {getCandidateName(interview.candidateId)}
                   </TableCell>
                   <TableCell className="hidden md:table-cell text-muted-foreground">
-                    {format(interview.scheduledAt, "HH:mm, EEEE, dd/MM/yyyy", { locale: vi })}
+                    {format(new Date(interview.scheduledAt), "HH:mm, EEEE, dd/MM/yyyy", { locale: vi })}
                   </TableCell>
                   <TableCell className="hidden lg:table-cell text-muted-foreground">
                     <div className="flex items-center gap-2">

@@ -1,6 +1,6 @@
 'use client';
 
-import { notFound, useRouter } from 'next/navigation';
+import { notFound, useRouter, useParams } from 'next/navigation';
 import Link from 'next/link';
 import { api } from '@/lib/api';
 import { useForm } from 'react-hook-form';
@@ -14,6 +14,9 @@ import { Label } from '@/components/ui/label';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
+import type { Interview, Candidate } from '@/lib/types';
+import { useEffect, useState } from 'react';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const feedbackSchema = z.object({
   professionalSkills: z.string().min(10, { message: "Vui lòng nhập đánh giá chi tiết."}),
@@ -23,35 +26,96 @@ const feedbackSchema = z.object({
 
 type FeedbackFormValues = z.infer<typeof feedbackSchema>;
 
-export default function InterviewFeedbackPage({ params }: { params: { id: string } }) {
+export default function InterviewFeedbackPage() {
   const router = useRouter();
+  const params = useParams();
+  const id = params.id as string;
+
   const { toast } = useToast();
-  const interview = api.interviews.getById(params.id);
-  
-  if (!interview) {
-    notFound();
-  }
-  
-  const candidate = api.candidates.getById(interview.candidateId);
-  
+  const [interview, setInterview] = useState<Interview | null | undefined>(undefined);
+  const [candidate, setCandidate] = useState<Candidate | null | undefined>(undefined);
+
   const form = useForm<FeedbackFormValues>({
     resolver: zodResolver(feedbackSchema),
-    defaultValues: {
-      professionalSkills: interview.feedback?.professionalSkills || '',
-      softSkills: interview.feedback?.softSkills || '',
-      result: interview.feedback?.result,
-    },
   });
+  
+  useEffect(() => {
+    if (id) {
+        const foundInterview = api.interviews.getById(id);
+        setInterview(foundInterview || null);
+        if(foundInterview) {
+            const foundCandidate = api.candidates.getById(foundInterview.candidateId);
+            setCandidate(foundCandidate || null);
+            form.reset({
+                professionalSkills: foundInterview.feedback?.professionalSkills || '',
+                softSkills: foundInterview.feedback?.softSkills || '',
+                result: foundInterview.feedback?.result,
+            });
+        }
+    }
+  }, [id, form]);
 
   const onSubmit = (data: FeedbackFormValues) => {
+    if (!interview || !candidate) return;
+
+    // The status of a candidate after an interview should still be 'Đã phỏng vấn'
+    // The result of the interview is stored in the feedback.
+    // A separate process, like creating a job offer, would change their main status.
     api.interviews.update(interview.id, { feedback: data });
-    api.candidates.update(candidate!.id, { status: data.result });
+    
     toast({
       title: 'Lưu thành công!',
       description: `Đã lưu phiếu phỏng vấn cho ứng viên ${candidate?.name}.`
     });
     router.push('/dashboard/interviews');
   };
+
+  if (interview === undefined) {
+    return (
+        <div className="space-y-6 max-w-4xl mx-auto">
+            <div className="flex items-center gap-4">
+                <Skeleton className="h-10 w-10" />
+                <Skeleton className="h-8 w-64" />
+            </div>
+            <div className="space-y-8">
+                <Card>
+                    <CardHeader>
+                        <Skeleton className="h-8 w-1/2 mb-2" />
+                        <Skeleton className="h-5 w-3/4" />
+                    </CardHeader>
+                    <CardContent>
+                        <Skeleton className="h-24 w-full" />
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <Skeleton className="h-8 w-1/2 mb-2" />
+                        <Skeleton className="h-5 w-3/4" />
+                    </CardHeader>
+                    <CardContent>
+                        <Skeleton className="h-24 w-full" />
+                    </CardContent>
+                </Card>
+                 <Card>
+                    <CardHeader>
+                        <Skeleton className="h-8 w-1/3 mb-2" />
+                    </CardHeader>
+                    <CardContent className="space-y-2">
+                        <Skeleton className="h-6 w-24" />
+                        <Skeleton className="h-6 w-24" />
+                    </CardContent>
+                </Card>
+                <div className="flex justify-end">
+                    <Skeleton className="h-10 w-32" />
+                </div>
+            </div>
+        </div>
+    )
+  }
+
+  if (!interview || !candidate) {
+    notFound();
+  }
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">

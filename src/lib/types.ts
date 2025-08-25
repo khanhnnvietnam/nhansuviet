@@ -22,7 +22,7 @@ export type Interview = {
   id: string;
   candidateId: string;
   interviewerIds: string[];
-  scheduledAt: Date;
+  scheduledAt: string; // Storing as ISO string
   feedback?: {
     professionalSkills: string;
     softSkills: string;
