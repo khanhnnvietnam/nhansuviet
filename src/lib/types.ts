@@ -38,4 +38,8 @@ export type User = {
   email: string;
   role: UserRole;
   avatar: string;
+  phone: string;
+  birthDate: string; // Using string for simplicity, can be Date object
+  username: string;
+  password?: string; // Should be handled securely
 };

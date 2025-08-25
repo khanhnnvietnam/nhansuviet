@@ -1,17 +1,86 @@
 import type { Job, Candidate, User, Interview } from './types';
 
+// Helper function to create username from name
+const createUsername = (name: string) => {
+  return name
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/\s+/g, '');
+};
+
+const generatePassword = () => {
+    return Math.random().toString(36).slice(-8);
+}
+
+
 export const jobs: Job[] = [
   { id: '1', title: 'Kỹ sư Phần mềm (Frontend)', department: 'Công nghệ', location: 'TP. Hồ Chí Minh', type: 'Full-time' },
   { id: '2', title: 'Chuyên viên Nhân sự', department: 'Nhân sự', location: 'Hà Nội', type: 'Full-time' },
   { id: '3', title: 'Thực tập sinh Marketing', department: 'Marketing', location: 'Đà Nẵng', type: 'Internship' },
 ];
 
+const userNames = [
+    'Nguyễn Văn An', 'Trần Thị Bích', 'Lê Văn Cường', 'Phạm Thị Dung', 'Hoàng Văn E'
+]
+
 export const users: User[] = [
-  { id: '1', name: 'Nguyễn Văn An', email: 'an.nguyen@example.com', role: 'Giám đốc', avatar: '/avatars/01.png' },
-  { id: '2', name: 'Trần Thị Bích', email: 'bich.tran@example.com', role: 'Trưởng phòng', avatar: '/avatars/02.png' },
-  { id: '3', name: 'Lê Văn Cường', email: 'cuong.le@example.com', role: 'Nhân viên', avatar: '/avatars/03.png' },
-  { id: '4', name: 'Phạm Thị Dung', email: 'dung.pham@example.com', role: 'Nhân viên', avatar: '/avatars/04.png' },
-  { id: '5', name: 'Hoàng Văn E', email: 'e.hoang@example.com', role: 'Nhân viên', avatar: '/avatars/05.png' },
+  { 
+    id: '1', 
+    name: 'Nguyễn Văn An', 
+    email: 'an.nguyen@example.com', 
+    role: 'Giám đốc', 
+    avatar: '/avatars/01.png',
+    phone: '0901112221',
+    birthDate: '1980-01-15',
+    username: createUsername('Nguyễn Văn An'),
+    password: generatePassword(),
+  },
+  { 
+    id: '2', 
+    name: 'Trần Thị Bích', 
+    email: 'bich.tran@example.com', 
+    role: 'Trưởng phòng', 
+    avatar: '/avatars/02.png',
+    phone: '0901112222',
+    birthDate: '1985-05-20',
+    username: createUsername('Trần Thị Bích'),
+    password: generatePassword(),
+  },
+  { 
+    id: '3', 
+    name: 'Lê Văn Cường', 
+    email: 'cuong.le@example.com', 
+    role: 'Nhân viên', 
+    avatar: '/avatars/03.png',
+    phone: '0901112223',
+    birthDate: '1992-11-30',
+    username: createUsername('Lê Văn Cường'),
+    password: generatePassword(),
+  },
+  { 
+    id: '4', 
+    name: 'Phạm Thị Dung', 
+    email: 'dung.pham@example.com', 
+    role: 'Nhân viên', 
+    avatar: '/avatars/04.png',
+    phone: '0901112224',
+    birthDate: '1995-07-22',
+    username: createUsername('Phạm Thị Dung'),
+    password: generatePassword(),
+  },
+  { 
+    id: '5', 
+    name: 'Hoàng Văn E', 
+    email: 'e.hoang@example.com', 
+    role: 'HR', 
+    avatar: '/avatars/05.png',
+    phone: '0901112225',
+    birthDate: '1990-03-10',
+    username: createUsername('Hoàng Văn E'),
+    password: generatePassword(),
+  },
 ];
 
 export const candidates: Candidate[] = [

@@ -20,6 +20,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import Link from 'next/link';
 
 export default function PersonnelPage() {
   const users = api.users.getAll();
@@ -80,7 +81,9 @@ export default function PersonnelPage() {
                         </Button>
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end">
-                        <DropdownMenuItem>Xem chi tiết</DropdownMenuItem>
+                        <DropdownMenuItem asChild>
+                          <Link href={`/dashboard/personnel/${user.id}`}>Xem chi tiết</Link>
+                        </DropdownMenuItem>
                         <DropdownMenuItem>Chỉnh sửa</DropdownMenuItem>
                         <DropdownMenuItem className="text-destructive">
                           Xóa
