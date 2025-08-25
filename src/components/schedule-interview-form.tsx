@@ -204,7 +204,10 @@ export function ScheduleInterviewForm({ candidate, onInterviewScheduled }: Sched
                             <div className="flex items-center gap-2">
                                 <Users className="h-4 w-4 text-muted-foreground"/>
                                 {field.value?.length > 0
-                                ? `${field.value.length} người được chọn`
+                                ? users
+                                    .filter(u => field.value.includes(u.id))
+                                    .map(u => u.name)
+                                    .join(', ')
                                 : 'Chọn người phỏng vấn...'}
                             </div>
                           <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
