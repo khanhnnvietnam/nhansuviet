@@ -24,9 +24,11 @@ type CandidateWithInterview = Candidate & {
 
 export default function CandidatesPage() {
   const [candidates, setCandidates] = useState<CandidateWithInterview[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
     const handleStorageChange = () => {
+      setIsLoading(true);
       const allCandidates = api.candidates.getAll();
       const allInterviews = api.interviews.getAll();
       
@@ -36,8 +38,9 @@ export default function CandidatesPage() {
           ...candidate,
           interviewResult: interview?.feedback?.result,
         };
-      });
+      }).filter(c => c.status !== 'Đã tuyển dụng'); // Filter out recruited candidates
       setCandidates(candidatesWithData);
+      setIsLoading(false);
     };
     window.addEventListener('storage', handleStorageChange);
     handleStorageChange(); // Initial load
@@ -56,6 +59,7 @@ export default function CandidatesPage() {
     'Không đạt': 'bg-red-100 text-red-800 border-red-300',
     'Phỏng vấn: Đạt': 'bg-teal-100 text-teal-800 border-teal-300',
     'Phỏng vấn: Không đạt': 'bg-pink-100 text-pink-800 border-pink-300',
+    'Đã tuyển dụng': 'bg-primary text-primary-foreground border-primary/50'
   };
 
   const getStatusInfo = (candidate: CandidateWithInterview) => {

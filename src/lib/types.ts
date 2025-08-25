@@ -6,7 +6,7 @@ export type Job = {
   type: 'Full-time' | 'Part-time' | 'Internship';
 };
 
-export type CandidateStatus = 'Chờ duyệt' | 'Đạt' | 'Không đạt' | 'Đã phỏng vấn';
+export type CandidateStatus = 'Chờ duyệt' | 'Đạt' | 'Không đạt' | 'Đã phỏng vấn' | 'Đã tuyển dụng';
 
 export type Candidate = {
   id: string;

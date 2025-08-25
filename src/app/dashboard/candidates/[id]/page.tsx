@@ -1,5 +1,4 @@
 
-
 'use client';
 
 import { notFound, useRouter, useParams } from 'next/navigation';
@@ -30,6 +29,7 @@ export default function CandidateDetailPage() {
 
 
   const fetchCandidateData = useCallback(() => {
+    setIsLoading(true);
     if (id) {
         const foundCandidate = api.candidates.getById(id);
         if (foundCandidate) {
@@ -41,8 +41,8 @@ export default function CandidateDetailPage() {
             setCandidate(null);
             setInterview(null);
         }
-        setIsLoading(false);
     }
+    setIsLoading(false);
   }, [id]);
 
   useEffect(() => {
@@ -70,14 +70,27 @@ export default function CandidateDetailPage() {
   
   const handleRecruit = () => {
     if (!candidate) return;
+
+    const newUser = api.users.create({
+        name: candidate.name,
+        email: candidate.email,
+        phone: candidate.phone,
+        role: 'Nhân viên',
+        avatar: `https://placehold.co/40x40.png?text=${candidate.name.charAt(0)}`,
+        birthDate: '', // Can be updated later
+    });
+
+    const updatedCandidate = api.candidates.update(candidate.id, { status: 'Đã tuyển dụng' });
+    setCandidate(updatedCandidate);
+
     toast({
         title: 'Tuyển dụng thành công!',
-        description: `${candidate.name} đã được tuyển dụng.`,
+        description: `${candidate.name} đã được chuyển thành nhân viên và tài khoản đã được tạo.`,
         className: 'bg-green-100 border-green-400 text-green-700',
     });
-    // Here you would typically trigger another workflow, 
-    // e.g., changing the candidate to an employee, sending an offer letter, etc.
-    // For this demo, we'll just show a toast.
+    
+    // Redirect to the new personnel's detail page
+    router.push(`/dashboard/personnel/${newUser.id}`);
   }
 
   const onInterviewScheduled = () => {
@@ -139,6 +152,7 @@ export default function CandidateDetailPage() {
     'Đạt': 'bg-green-100 text-green-800 border-green-300',
     'Đã phỏng vấn': 'bg-purple-100 text-purple-800 border-purple-300',
     'Không đạt': 'bg-red-100 text-red-800 border-red-300',
+    'Đã tuyển dụng': 'bg-primary text-primary-foreground border-primary/50'
   };
 
   const resultColors: { [key: string]: string } = {
@@ -212,6 +226,22 @@ export default function CandidateDetailPage() {
                     </CardContent>
                 </Card>
             )}
+
+             <Card>
+                <CardHeader>
+                    <div className="flex items-center gap-2">
+                        <FileText className="h-5 w-5"/>
+                        <CardTitle>CV đính kèm</CardTitle>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <div className="aspect-[4/5] w-full bg-muted rounded-md">
+                        <div className="w-full h-full flex items-center justify-center">
+                        <p className="text-muted-foreground text-center p-4">Xem trước hồ sơ không có sẵn trong bản demo.</p>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
         </div>
 
         <div className="lg:col-span-1 space-y-6">
@@ -244,21 +274,9 @@ export default function CandidateDetailPage() {
                 {candidate.status === 'Không đạt' && (
                     <p className="text-sm text-muted-foreground text-center">Ứng viên đã bị loại.</p>
                 )}
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader>
-                <div className="flex items-center gap-2">
-                    <FileText className="h-5 w-5"/>
-                    <CardTitle>CV đính kèm</CardTitle>
-                </div>
-            </CardHeader>
-            <CardContent>
-                <div className="aspect-[4/5] w-full bg-muted rounded-md">
-                    <div className="w-full h-full flex items-center justify-center">
-                      <p className="text-muted-foreground text-center p-4">Xem trước hồ sơ không có sẵn trong bản demo.</p>
-                    </div>
-                </div>
+                 {candidate.status === 'Đã tuyển dụng' && (
+                    <p className="text-sm text-muted-foreground text-center">Ứng viên đã trở thành nhân viên.</p>
+                )}
             </CardContent>
           </Card>
         </div>
