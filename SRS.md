@@ -12,8 +12,8 @@ Tài liệu này mô tả chi tiết các yêu cầu chức năng và phi chức
 Hệ thống là một ứng dụng web để quản lý quy trình tuyển dụng, bao gồm:
 - Hiển thị các vị trí tuyển dụng cho ứng viên.
 - Cho phép ứng viên nộp hồ sơ trực tuyến.
-- Cung cấp một bảng điều khiển quản trị cho bộ phận nhân sự để quản lý ứng viên, lên lịch phỏng vấn và theo dõi kết quả.
-- Tự động hóa việc chuyển đổi ứng viên thành nhân viên.
+- Cung cấp một bảng điều khiển quản trị được bảo vệ bằng đăng nhập cho bộ phận nhân sự để quản lý ứng viên, lên lịch phỏng vấn và theo dõi kết quả.
+- Tự động hóa việc chuyển đổi ứng viên thành nhân viên, bao gồm việc tạo tài khoản đăng nhập.
 
 Dữ liệu của ứng dụng được lưu trữ trong `localStorage` của trình duyệt cho mục đích demo.
 
@@ -29,7 +29,7 @@ Dữ liệu của ứng dụng được lưu trữ trong `localStorage` của tr
 
 Hệ thống được chia thành hai phần chính:
 1.  **Giao diện công khai**: Dành cho các ứng viên tiềm năng, cho phép họ xem các công việc và nộp đơn.
-2.  **Bảng điều khiển (Dashboard)**: Giao diện được bảo vệ bằng đăng nhập, dành cho người dùng nội bộ (HR, người phỏng vấn, quản lý) để quản lý toàn bộ quy trình tuyển dụng.
+2.  **Bảng điều khiển (Dashboard)**: Giao diện được bảo vệ bằng đăng nhập, dành cho người dùng nội bộ (Admin, HR, người phỏng vấn, quản lý) để quản lý toàn bộ quy trình tuyển dụng.
 
 Hệ thống sử dụng trí tuệ nhân tạo để phân tích cú pháp CV, giúp tự động điền thông tin và nâng cao trải nghiệm người dùng.
 
@@ -50,12 +50,15 @@ Hệ thống sử dụng trí tuệ nhân tạo để phân tích cú pháp CV, 
     - **FR4.3**: Ứng viên phải có quyền chỉnh sửa lại các thông tin đã được AI điền tự động.
 
 ### 3.3. Phân hệ Quản trị (Dashboard)
-- **FR5 - Đăng nhập**: Hệ thống phải cung cấp một trang đăng nhập cho người dùng nội bộ. (Trong phiên bản hiện tại, chức năng này được mô phỏng và không có xác thực thực tế).
+- **FR5 - Quản lý Người dùng và Phân quyền**:
+    - **FR5.1 - Đăng nhập**: Hệ thống phải cung cấp một trang đăng nhập cho người dùng nội bộ. Người dùng phải nhập đúng tên đăng nhập để truy cập vào Bảng điều khiển. (Mật khẩu được bỏ qua trong phiên bản demo).
+    - **FR5.2 - Đăng xuất**: Người dùng phải có khả năng đăng xuất khỏi hệ thống.
+    - **FR5.3 - Phân quyền truy cập**: Hệ thống phải giới hạn quyền truy cập vào các chức năng dựa trên vai trò của người dùng (ví dụ: Admin, HR, Interviewer).
 - **FR6 - Quản lý Ứng viên**:
-    - **FR6.1**: Hệ thống phải hiển thị danh sách tất cả các ứng viên đã nộp hồ sơ.
+    - **FR6.1**: Hệ thống phải hiển thị danh sách tất cả các ứng viên đã nộp hồ sơ và chưa được tuyển dụng.
     - **FR6.2**: HR có thể xem thông tin chi tiết của từng ứng viên, bao gồm thông tin liên lạc và CV đính kèm.
     - **FR6.3**: HR có thể thay đổi trạng thái của ứng viên thành "Đạt" hoặc "Không đạt".
-    - **FR6.4**: Danh sách ứng viên phải hiển thị kết quả phỏng vấn nếu có.
+    - **FR6.4**: Danh sách ứng viên phải hiển thị kết quả phỏng vấn ("Phỏng vấn: Đạt" hoặc "Phỏng vấn: Không đạt") nếu có.
 - **FR7 - Lên lịch phỏng vấn**:
     - **FR7.1**: Đối với ứng viên có trạng thái "Đạt", HR phải có khả năng lên lịch phỏng vấn.
     - **FR7.2**: Biểu mẫu lên lịch phải cho phép chọn ngày, giờ và một hoặc nhiều người phỏng vấn từ danh sách nhân sự hiện có.
@@ -67,10 +70,13 @@ Hệ thống sử dụng trí tuệ nhân tạo để phân tích cú pháp CV, 
 - **FR9 - Thực hiện Tuyển dụng**:
     - **FR9.1**: Nếu ứng viên có kết quả phỏng vấn "Đạt", HR phải thấy một nút "Thực hiện tuyển dụng".
     - **FR9.2**: Khi nhấp vào nút này, hệ thống phải tự động:
-        - Tạo một hồ sơ nhân viên mới trong hệ thống.
+        - Tạo một hồ sơ nhân viên mới trong hệ thống với vai trò "Nhân viên".
         - Tạo tài khoản đăng nhập (username và password) cho nhân viên mới.
         - Cập nhật trạng thái ứng viên thành "Đã tuyển dụng".
-- **FR10 - Quản lý Nhân sự**: Hệ thống phải có một trang để xem danh sách và thông tin chi tiết của tất cả nhân viên trong công ty.
+        - Chuyển hướng đến trang chi tiết nhân viên mới.
+- **FR10 - Quản lý Nhân sự**:
+    - **FR10.1**: Hệ thống phải có một trang để xem danh sách và thông tin chi tiết của tất cả nhân viên trong công ty.
+    - **FR10.2**: Trang chi tiết nhân sự phải hiển thị thông tin tài khoản đăng nhập và mật khẩu của nhân viên đó.
 
 ## 4. Yêu cầu phi chức năng
 
@@ -80,4 +86,4 @@ Hệ thống sử dụng trí tuệ nhân tạo để phân tích cú pháp CV, 
     - Hệ thống phải có thiết kế đáp ứng (responsive), hoạt động tốt trên cả máy tính để bàn và thiết bị di động.
 - **NFR3 - Khả năng tương thích**: Hệ thống phải tương thích với các trình duyệt web hiện đại như Chrome, Firefox, Safari, và Edge.
 - **NFR4 - Lưu trữ dữ liệu**: Dữ liệu của ứng dụng (ứng viên, nhân viên, phỏng vấn) phải được lưu trữ bền bỉ trong `localStorage` của trình duyệt.
-- **NFR5 - Bảo mật**: (Lưu ý cho phiên bản sản xuất) Mật khẩu người dùng phải được băm và lưu trữ an toàn. Cần có cơ chế phân quyền rõ ràng cho các vai trò khác nhau. Phiên bản hiện tại không triển khai các tính năng này.
+- **NFR5 - Bảo mật**: Phiên đăng nhập của người dùng phải được duy trì thông qua `localStorage`. Phiên bản hiện tại bỏ qua việc kiểm tra mật khẩu.

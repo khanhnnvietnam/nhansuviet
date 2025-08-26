@@ -30,6 +30,13 @@ Tài liệu này mô tả các yêu cầu của Hệ thống Quản lý Tuyển 
     - Nắm được lịch phỏng vấn của mình.
     - Cung cấp đánh giá khách quan và chi tiết về ứng viên sau buổi phỏng vấn.
 
+### 2.4. Quản trị viên (Admin)
+- **Mô tả**: Người dùng có quyền cao nhất, chịu trách nhiệm quản lý toàn bộ hệ thống, bao gồm cả người dùng và cấu hình.
+- **Mục tiêu**:
+    - Giám sát toàn bộ hoạt động tuyển dụng.
+    - Quản lý tài khoản và phân quyền cho người dùng nội bộ.
+    - Thực hiện tất cả các chức năng của HR và các vai trò khác.
+
 ## 3. Trường hợp sử dụng (Use Cases)
 
 ### 3.1. UC-01: Ứng tuyển một vị trí
@@ -47,16 +54,17 @@ Tài liệu này mô tả các yêu cầu của Hệ thống Quản lý Tuyển 
 
 ### 3.2. UC-02: Sàng lọc và Duyệt hồ sơ
 - **Người dùng**: Chuyên viên Nhân sự (HR)
+- **Điều kiện tiên quyết**: HR đã đăng nhập vào hệ thống.
 - **Kịch bản**:
-    1. HR đăng nhập vào bảng điều khiển.
-    2. HR vào trang "Quản lý ứng viên".
-    3. HR thấy một danh sách các ứng viên mới với trạng thái "Chờ duyệt".
-    4. HR nhấp vào một ứng viên để xem thông tin chi tiết và CV đính kèm.
-    5. Dựa trên thông tin, HR quyết định duyệt hoặc loại hồ sơ.
-    6. HR nhấp vào nút "Duyệt hồ sơ" (trạng thái chuyển sang "Đạt") hoặc "Loại hồ sơ" (trạng thái chuyển sang "Không đạt").
+    1. HR vào trang "Quản lý ứng viên".
+    2. HR thấy một danh sách các ứng viên mới với trạng thái "Chờ duyệt".
+    3. HR nhấp vào một ứng viên để xem thông tin chi tiết và CV đính kèm.
+    4. Dựa trên thông tin, HR quyết định duyệt hoặc loại hồ sơ.
+    5. HR nhấp vào nút "Duyệt hồ sơ" (trạng thái chuyển sang "Đạt") hoặc "Loại hồ sơ" (trạng thái chuyển sang "Không đạt").
 
 ### 3.3. UC-03: Lên lịch và Thực hiện phỏng vấn
 - **Người dùng**: Chuyên viên Nhân sự (HR), Người phỏng vấn
+- **Điều kiện tiên quyết**: Người dùng đã đăng nhập vào hệ thống.
 - **Kịch bản**:
     1. **(HR)**: Đối với ứng viên có trạng thái "Đạt", HR nhấp vào nút "Lên lịch phỏng vấn" trên trang chi tiết.
     2. **(HR)**: Một hộp thoại hiện ra. HR chọn ngày, giờ và chọn một hoặc nhiều người trong danh sách nhân sự để tham gia phỏng vấn.
@@ -67,6 +75,7 @@ Tài liệu này mô tả các yêu cầu của Hệ thống Quản lý Tuyển 
 
 ### 3.4. UC-04: Tuyển dụng nhân viên mới
 - **Người dùng**: Chuyên viên Nhân sự (HR)
+- **Điều kiện tiên quyết**: HR đã đăng nhập vào hệ thống.
 - **Kịch bản**:
     1. HR vào trang chi tiết của một ứng viên đã phỏng vấn với kết quả là "Đạt".
     2. HR thấy và nhấp vào nút "Thực hiện tuyển dụng".
