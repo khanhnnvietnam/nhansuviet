@@ -59,6 +59,7 @@ export default function PersonnelDetailPage() {
   }
   
   const roleColors: { [key: string]: string } = {
+    'Admin': 'bg-red-200 text-red-800 border-red-400',
     'Giám đốc': 'bg-red-100 text-red-800 border-red-300',
     'Trưởng phòng': 'bg-purple-100 text-purple-800 border-purple-300',
     'Nhân viên': 'bg-blue-100 text-blue-800 border-blue-300',

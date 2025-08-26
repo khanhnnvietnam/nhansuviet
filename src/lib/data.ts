@@ -2,6 +2,7 @@ import type { Job, Candidate, User, Interview } from './types';
 
 // Helper function to create username from name
 const createUsername = (name: string) => {
+  if (!name) return '';
   return name
     .toLowerCase()
     .normalize("NFD")
@@ -26,6 +27,17 @@ const userNames = [
 ]
 
 export const users: User[] = [
+  { 
+    id: '0', 
+    name: 'Admin', 
+    email: 'admin@company.com', 
+    role: 'Admin', 
+    avatar: '/avatars/admin.png',
+    phone: '0900000000',
+    birthDate: '1970-01-01',
+    username: 'admin',
+    password: 'admin123',
+  },
   { 
     id: '1', 
     name: 'Nguyễn Văn An', 
