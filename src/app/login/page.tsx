@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -17,7 +18,7 @@ import React from 'react';
 
 const loginSchema = z.object({
   username: z.string().min(1, { message: 'Tên đăng nhập không được để trống.' }),
-  password: z.string().min(1, { message: 'Mật khẩu không được để trống.' }),
+  password: z.string().optional(),
 });
 
 type LoginFormValues = z.infer<typeof loginSchema>;
@@ -38,7 +39,8 @@ export default function LoginPage() {
   const onSubmit = (data: LoginFormValues) => {
     setIsSubmitting(true);
     const users = api.users.getAll();
-    const user = users.find(u => u.username === data.username && u.password === data.password);
+    // Temporarily bypass password check
+    const user = users.find(u => u.username === data.username);
 
     if (user) {
       toast({
@@ -50,7 +52,7 @@ export default function LoginPage() {
     } else {
       toast({
         title: 'Đăng nhập thất bại',
-        description: 'Tên đăng nhập hoặc mật khẩu không chính xác.',
+        description: 'Tên đăng nhập không chính xác.',
         variant: 'destructive',
       });
       setIsSubmitting(false);
@@ -92,7 +94,7 @@ export default function LoginPage() {
                   name="password"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Mật khẩu</FormLabel>
+                      <FormLabel>Mật khẩu (Bỏ qua)</FormLabel>
                       <FormControl>
                         <Input type="password" placeholder="••••••••" {...field} />
                       </FormControl>
