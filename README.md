@@ -61,11 +61,20 @@
 2.  Mở trình duyệt và truy cập vào `http://localhost:9002` để xem ứng dụng.
 
 ### Tài khoản đăng nhập (Demo)
-Bạn có thể sử dụng các tài khoản sau để đăng nhập vào bảng điều khiển:
-- **Tài khoản Admin:** `admin` (Mật khẩu: `admin123`)
-- **Tài khoản HR:** `hoangvane` (Mật khẩu: `123456`)
-- **Tài khoản Giám đốc:** `nguyenvanan` (Mật khẩu: `123456`)
+Bạn có thể sử dụng các tài khoản sau để đăng nhập vào bảng điều khiển qua trang `/login` hoặc `/login/nhanvien`.
 *(Lưu ý: Trong phiên bản hiện tại, việc kiểm tra mật khẩu đã được bỏ qua để tiện cho việc demo.)*
+
+| Họ và tên | Tên đăng nhập | Mật khẩu | Vai trò |
+| :--- | :--- | :--- | :--- |
+| Admin | `admin` | `admin123` | Admin |
+| Nguyễn Văn An | `nguyenvanan` | `123456` | Giám đốc |
+| Trần Thị Bích | `tranthibich` | `123456` | Trưởng phòng |
+| Lê Văn Cường | `levancuong` | `123456` | Interviewer |
+| Phạm Thị Dung | `phamthidung` | `123456` | Interviewer |
+| Hoàng Văn E | `hoangvane` | `123456` | HR |
+| Vũ Thị F | `vuthif` | `123456` | Nhân viên |
+| Nguyễn Chí Đan | `nguyenchidan` | `123456` | Nhân viên |
+
 
 ### Cấu trúc thư mục
 
