@@ -11,7 +11,7 @@ const createUsername = (name: string) => {
 };
 
 const generatePassword = () => {
-    return Math.random().toString(36).slice(-8);
+    return '123456'; // Use a fixed password for demo purposes
 }
 
 
