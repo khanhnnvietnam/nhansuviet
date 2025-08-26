@@ -62,12 +62,13 @@ export function ScheduleInterviewForm({ candidate, onInterviewScheduled }: Sched
   const [users, setUsers] = React.useState<User[]>([]);
 
   React.useEffect(() => {
-    // Only HR, Managers, Directors, and designated Interviewers can conduct interviews.
+    // Only HR, Managers, Directors, Admins and designated Interviewers can conduct interviews.
     const potentialInterviewers = api.users.getAll().filter(u => 
         u.role === 'Trưởng phòng' || 
         u.role === 'Interviewer' || 
         u.role === 'HR' || 
-        u.role === 'Giám đốc'
+        u.role === 'Giám đốc' ||
+        u.role === 'Admin'
     );
     setUsers(potentialInterviewers);
   }, []);
