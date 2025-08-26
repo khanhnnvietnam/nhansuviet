@@ -37,7 +37,7 @@ export default function EmployeeLoginPage() {
   const onSubmit = (data: LoginFormValues) => {
     setIsSubmitting(true);
     const users = api.users.getAll();
-    const user = users.find(u => u.username === data.username && u.role === 'Nhân viên');
+    const user = users.find(u => u.username === data.username);
 
     if (user) {
       toast({
