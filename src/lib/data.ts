@@ -93,7 +93,7 @@ export const users: User[] = [
     username: createUsername('Hoàng Văn E'),
     password: generatePassword(),
   },
-    { 
+  { 
     id: '6', 
     name: 'Vũ Thị F', 
     email: 'f.vu@example.com', 
@@ -102,6 +102,17 @@ export const users: User[] = [
     phone: '0901112226',
     birthDate: '1998-08-12',
     username: createUsername('Vũ Thị F'),
+    password: generatePassword(),
+  },
+  { 
+    id: '7', 
+    name: 'Nguyễn Chí Đan', 
+    email: 'dan.nguyen@example.com', 
+    role: 'Nhân viên', 
+    avatar: '/avatars/07.png',
+    phone: '0901112227',
+    birthDate: '1999-01-01',
+    username: createUsername('Nguyễn Chí Đan'),
     password: generatePassword(),
   }
 ];
