@@ -19,15 +19,10 @@ export default function PersonnelDetailPage() {
   const params = useParams();
   const id = params.id as string;
   const [user, setUser] = useState<UserType | null | undefined>(undefined);
-  const [currentUser, setCurrentUser] = useState<UserType | null>(null);
 
   useEffect(() => {
     if (id) {
       setUser(api.users.getById(id) || null);
-    }
-    const loggedInUserId = localStorage.getItem('loggedInUserId');
-    if (loggedInUserId) {
-        setCurrentUser(api.users.getById(loggedInUserId));
     }
   }, [id]);
 
@@ -72,9 +67,6 @@ export default function PersonnelDetailPage() {
     'HR': 'bg-yellow-100 text-yellow-800 border-yellow-300',
     'Interviewer': 'bg-green-100 text-green-800 border-green-300',
   };
-
-  const canViewCredentials = currentUser?.role === 'Admin' || currentUser?.role === 'HR';
-
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
@@ -130,22 +122,14 @@ export default function PersonnelDetailPage() {
               <User className="h-5 w-5 mr-3 text-muted-foreground" />
               <div>
                   <p className="text-sm text-muted-foreground">Tài khoản đăng nhập</p>
-                  {canViewCredentials ? (
-                     <p className="font-medium">{user.username}</p>
-                  ) : (
-                     <p className="font-medium italic text-muted-foreground">(Không có quyền xem)</p>
-                  )}
+                  <p className="font-medium">{user.username}</p>
               </div>
             </div>
              <div className="flex items-center">
               <KeyRound className="h-5 w-5 mr-3 text-muted-foreground" />
               <div>
                   <p className="text-sm text-muted-foreground">Mật khẩu</p>
-                  {canViewCredentials ? (
-                     <p className="font-medium">{user.password}</p>
-                  ) : (
-                     <p className="font-medium italic text-muted-foreground">(Không có quyền xem)</p>
-                  )}
+                  <p className="font-medium">{user.password}</p>
               </div>
             </div>
         </CardContent>
