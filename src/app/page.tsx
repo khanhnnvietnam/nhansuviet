@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { jobs } from '@/lib/data';
-import { Briefcase, MapPin, Building, LogIn } from 'lucide-react';
+import { Briefcase, MapPin, Building, LogIn, Users } from 'lucide-react';
 
 export default function HomePage() {
   return (
@@ -14,9 +14,14 @@ export default function HomePage() {
               <Briefcase className="h-8 w-8 text-primary" />
               <h1 className="ml-2 text-2xl font-bold text-foreground font-headline">Nhân Sự Việt</h1>
             </div>
-            <nav>
+            <nav className="flex items-center gap-2">
+              <Button asChild variant="ghost">
+                <Link href="/login/nhanvien">
+                  <Users className="mr-2 h-4 w-4" /> Đăng nhập nhân viên
+                </Link>
+              </Button>
               <Button asChild variant="outline">
-                <Link href="/dashboard">
+                <Link href="/login">
                   <LogIn className="mr-2 h-4 w-4" /> Dành cho nhà tuyển dụng
                 </Link>
               </Button>

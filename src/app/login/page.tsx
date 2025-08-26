@@ -70,8 +70,8 @@ export default function LoginPage() {
           </div>
         <Card className="shadow-2xl">
           <CardHeader className="text-center">
-            <CardTitle className="text-2xl font-headline">Đăng nhập hệ thống</CardTitle>
-            <CardDescription>Sử dụng tài khoản được cấp để đăng nhập.</CardDescription>
+            <CardTitle className="text-2xl font-headline">Đăng nhập Quản trị</CardTitle>
+            <CardDescription>Dành cho Nhà tuyển dụng & Quản trị viên.</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
@@ -111,7 +111,7 @@ export default function LoginPage() {
             <div className="mt-4 text-center text-sm">
                 <Link href="/" className="inline-flex items-center text-muted-foreground hover:text-primary transition-colors">
                     <ArrowLeft className="mr-1 h-3 w-3" />
-                    Quay lại trang tuyển dụng
+                    Quay lại trang chủ
                 </Link>
             </div>
           </CardContent>
