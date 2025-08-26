@@ -101,7 +101,7 @@ export const users: User[] = [
     avatar: '/avatars/06.png',
     phone: '0901112226',
     birthDate: '1998-08-12',
-    username: createUsername('Vũ Thị F'),
+    username: 'vuthif',
     password: generatePassword(),
   },
   { 
