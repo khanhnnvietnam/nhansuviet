@@ -71,7 +71,7 @@ export default function LoginPage() {
         <Card className="shadow-2xl">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl font-headline">Đăng nhập hệ thống</CardTitle>
-            <CardDescription>Dành cho nhà tuyển dụng và quản trị viên</CardDescription>
+            <CardDescription>Sử dụng tài khoản được cấp để đăng nhập.</CardDescription>
           </CardHeader>
           <CardContent>
             <Form {...form}>
